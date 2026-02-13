@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For Lyn – Our Story in Scrolls 🖤🤍</title>
+
+<style>
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Georgia', serif;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+#gate {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+#gate h1 { font-size: 2.8rem; margin-bottom: 15px; color:#ddd; }
+#gate p { color:#bbb; font-size: 1.1rem; margin-bottom: 18px; }
+
+#gate input {
+  padding: 15px;
+  font-size: 1.4rem;
+  width: 300px;
+  text-align: center;
+  background: #111;
+  border: 1px solid #444;
+  color: #fff;
+  border-radius: 8px;
+}
+
+#gate button {
+  margin-top: 15px;
+  padding: 12px 30px;
+  font-size: 1.2rem;
+  background: #222;
+  border: 1px solid #555;
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#gate button:hover { background: #333; }
+
+.error { color: #ff6666; display: none; margin-top: 10px; }
+
+#main {
+  display: none;
+  padding: 40px 20px;
+  background: linear-gradient(to bottom, #000, #111);
+}
+
+.progress {
+  text-align: center;
+  margin-bottom: 40px;
+  color: #ccc;
+  font-size: 1.2rem;
+}
+
+.scroll-section {
+  display: none;
+  max-width: 900px;
+  margin: 0 auto 80px;
+  padding: 40px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 12px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.scroll-section.visible {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-section img {
+  width: 100%;
+  border-radius: 8px;
+  filter: grayscale(100%);
+  transition: 0.5s ease;
+  cursor: pointer;
+}
+.scroll-section img:hover {
+  filter: grayscale(20%);
+  transform: scale(1.02);
+}
+
+.hint-box {
+  margin-top: 20px;
+  padding: 15px;
+  background: #0e0e0e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+.unlock-box {
+  margin-top: 15px;
+}
+
+.unlock-box input {
+  padding: 12px;
+  width: 260px;
+  background: #111;
+  border: 1px solid #444;
+  color: #fff;
+  border-radius: 6px;
+}
+
+.unlock-box button {
+  padding: 12px 18px;
+  background: #222;
+  border: 1px solid #555;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.unlock-box button:hover { background: #333; }
+
+.unlock-error {
+  color: #ff6666;
+  display: none;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Gate -->
+<div id="gate">
+  <h1>For Lyn 🖤</h1>
+  <p>Enter our anniversary</p>
+  <input type="password" id="pwInput" placeholder="DDMMYYYY" maxlength="8" />
+  <button onclick="unlockSite()">Enter</button>
+  <div id="errorMsg" class="error">Wrong password 🖤</div>
+</div>
+
+<div id="main">
+  <div class="progress">Unlocked: <span id="unlockedCount">0</span>/10</div>
+</div>
+
+<script>
+  // Main gate password
+  const sitePw = "30062025";
+
+  // Scroll images (local folder)
+  // images/scroll1.png ... images/scroll10.png
+  const scrollData = [
+    null,
+    {img:"images/scroll1.png", hint:"What day of love came soon after, when you showed me a kindness I did not deserve?", unlock:2},
+    {img:"images/scroll2.png", hint:"What flower did you give me that day?", unlock:3},
+    {img:"images/scroll3.png", hint:"Name the city wherein I realised I wished to spend my life with thee.", unlock:4},
+    {img:"images/scroll4.png", hint:"Who was I mourning on that day?", unlock:5},
+    {img:"images/scroll5.png", hint:"Name the place where we travelled in June, where everything changed.", unlock:6},
+    {img:"images/scroll6.png", hint:"What date did I ask thee to be mine?", unlock:7},
+    {img:"images/scroll7.png", hint:"What race did I run that day?", unlock:8},
+    {img:"images/scroll8.png", hint:"What caused our first great quarrel?", unlock:9},
+    {img:"images/scroll9.png", hint:"What did you never do, no matter how many times we fought?", unlock:10},
+    {img:"images/scroll10.png", hint:null}
+  ];
+
+  // Answers for unlocking next scroll
+  const scrollPasswords = {
+    2:"14 February",
+    3:"Red Rose",
+    4:"Joburg",
+    5:"mom",
+    6:"langebaan",
+    7:"30june",
+    8:"halfmarathon",
+    9:"girl",
+    10:"giveup"
+  };
+
+  const main = document.getElementById("main");
+  const unlockedCount = document.getElementById("unlockedCount");
+  let unlocked = 0;
+
+  function normalize(s){
+    return (s||"").toLowerCase().trim().replace(/\s+/g,"");
+  }
+
+  function buildScrolls(){
+    for(let i=1;i<=10;i++){
+      const data = scrollData[i];
+      const div = document.createElement("div");
+      div.id="scroll"+i;
+      div.className="scroll-section";
+
+      div.innerHTML = `
+        <img src="${data.img}" alt="Scroll ${i}">
+        ${data.hint ? `
+          <div class="hint-box"><strong>Hint:</strong> ${data.hint}</div>
+          <div class="unlock-box">
+            <input type="password" id="pw${data.unlock}" placeholder="Password for Scroll ${data.unlock}">
+            <button onclick="unlockNext(${data.unlock})">Unlock</button>
+            <div id="err${data.unlock}" class="unlock-error">Wrong password 🖤</div>
+          </div>
+        ` : ``}
+      `;
+
+      main.appendChild(div);
+    }
+  }
+
+  function unlockScroll(num){
+    const section = document.getElementById("scroll"+num);
+    section.classList.add("visible");
+    unlocked = Math.max(unlocked,num);
+    unlockedCount.textContent = unlocked;
+    window.scrollTo({top:section.offsetTop-80,behavior:"smooth"});
+  }
+
+  function unlockNext(num){
+    const input = document.getElementById("pw"+num);
+    const err = document.getElementById("err"+num);
+
+    if(normalize(input.value) === normalize(scrollPasswords[num])){
+      err.style.display="none";
+      unlockScroll(num);
+      input.disabled=true;
+      input.style.opacity="0.6";
+    } else {
+      err.style.display="block";
+    }
+  }
+
+  function unlockSite(){
+    if(document.getElementById("pwInput").value === sitePw){
+      document.getElementById("gate").style.display="none";
+      main.style.display="block";
+      buildScrolls();
+      unlockScroll(1);
+    } else {
+      document.getElementById("errorMsg").style.display="block";
+    }
+  }
+</script>
+
+</body>
+</html>
